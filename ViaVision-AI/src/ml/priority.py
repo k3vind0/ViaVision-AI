@@ -1,6 +1,8 @@
-"""Inferencia de prioridad vial, incertidumbre y factores explicativos."""
+"""Inferencia de prioridad vial, incertidumbre, extrapolación y factores explicativos."""
 from functools import lru_cache
+import json
 import math
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -37,16 +39,81 @@ RANGES = {
 }
 VIA = _ML_CFG.get("road_types", ["local", "colectora", "arterial"])
 
+# Rangos de trafico_diario observados exclusivamente sobre la partición train del flujo demo
+# (generate_synthetic_tramos con seed=42 y GroupShuffleSplit test_size=0.25, random_state=42).
+_DEFAULT_DEMO_TRAIN_TRAFFIC_RANGES: dict[str, dict[str, float]] = {
+    "local": {"min": 325.0, "p5": 518.15, "p50": 1761.0, "p95": 2827.05, "max": 3076.0},
+    "colectora": {"min": 2373.0, "p5": 2911.8, "p50": 5638.0, "p95": 7412.4, "max": 7797.0},
+    "arterial": {"min": 5100.0, "p5": 5312.75, "p50": 7712.5, "p95": 10042.0, "max": 10500.0},
+}
+
 
 @lru_cache(maxsize=8)
 def _load_cached(path_str: str, mtime_ns: int):
     return joblib.load(path_str)
 
 
+@lru_cache(maxsize=8)
+def _load_json_cached(path_str: str, mtime_ns: int) -> dict:
+    return json.loads(Path(path_str).read_text(encoding="utf-8"))
+
+
 def load_model(path):
     """Carga un modelo joblib invalidando caché si cambia el archivo en disco."""
     p = ROOT / path if not hasattr(path, "stat") else path
     return _load_cached(str(p), p.stat().st_mtime_ns)
+
+
+def obtener_rango_trafico_train(tipo_via: str, modo_demo: bool = True) -> dict[str, float] | None:
+    """Devuelve los cuantiles de trafico_diario observados solo en train para ``tipo_via``.
+
+    Lee ``results/ml_demo.json`` (o ``results/ml_validado.json`` si ``modo_demo=False``)
+    con invalidación por ``mtime_ns`` para evitar fugas y mantener trazabilidad con el último
+    entrenamiento. En modo demo, si el archivo aún no existe o carece de la sección, usa los
+    límites trazables calculados exclusivamente sobre ``x_train`` (seed=42, test_size=0.25).
+    """
+    if tipo_via not in VIA:
+        raise ValueError("Tipo de vía desconocido.")
+
+    meta_path = ROOT / "results" / ("ml_demo.json" if modo_demo else "ml_validado.json")
+    if meta_path.is_file():
+        data = _load_json_cached(str(meta_path), meta_path.stat().st_mtime_ns)
+        ranges = data.get("rangos_trafico_train") or {}
+        if tipo_via in ranges:
+            return {k: float(v) for k, v in ranges[tipo_via].items()}
+
+    if modo_demo and tipo_via in _DEFAULT_DEMO_TRAIN_TRAFFIC_RANGES:
+        return dict(_DEFAULT_DEMO_TRAIN_TRAFFIC_RANGES[tipo_via])
+    return None
+
+
+def es_extrapolacion(
+    tipo_via: str,
+    trafico: float | int,
+    modo_demo: bool = True,
+    usar_percentiles: bool = False,
+) -> bool:
+    """Indica si ``trafico`` (veh/día) cae fuera del rango de entrenamiento de ``tipo_via``.
+
+    Parámetros:
+    - ``tipo_via``: categoría vial (``"local"``, ``"colectora"``, ``"arterial"``).
+    - ``trafico``: flujo vehicular diario (``trafico_diario``).
+    - ``modo_demo``: si es ``True`` consulta ``results/ml_demo.json`` (con respaldo en
+      límites de ``x_train`` seed=42); si es ``False`` consulta ``results/ml_validado.json``.
+    - ``usar_percentiles``: si es ``False`` (predeterminado) compara contra ``[min, max]``
+      observados en train; si es ``True`` compara contra el intervalo ``[p5, p95]``.
+
+    Retorna ``bool``: ``True`` cuando existe extrapolación fuera del dominio observado en train
+    y ``False`` en interpolación (o si aún no existen metadatos de entrenamiento en modo piloto).
+    """
+    val = float(trafico)
+    if math.isnan(val):
+        raise ValueError("trafico debe ser un número válido.")
+    bounds = obtener_rango_trafico_train(tipo_via, modo_demo=modo_demo)
+    if not bounds:
+        return False
+    low_key, high_key = ("p5", "p95") if usar_percentiles else ("min", "max")
+    return bool(val < float(bounds[low_key]) or val > float(bounds[high_key]))
 
 
 def _explain_factors(datos: dict) -> list[str]:

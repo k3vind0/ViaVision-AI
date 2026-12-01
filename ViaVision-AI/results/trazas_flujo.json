@@ -1,0 +1,536 @@
+{
+  "generado_en_utc": "2026-12-01T01:08:20.734863+00:00",
+  "modo_ejecucion": "100% offline (sin OPENAI_API_KEY)",
+  "fuente_secuencia_nodos": "LangGraph graph.stream(..., stream_mode='updates')",
+  "escala_severidad": {
+    "0": "ninguna",
+    "1": "baja",
+    "2": "media",
+    "3": "alta"
+  },
+  "escenarios": {
+    "aprobado": {
+      "escenario": "aprobado",
+      "descripcion": "Tramo ejemplo válido con aprobación humana (Command(resume=True)).",
+      "entrada": {
+        "tramo": "PILOTO-01",
+        "demo": true,
+        "imagen": {
+          "fuente": "data_sample/tramo-ejemplo.jpg",
+          "bytes": 143856,
+          "sha256_12": "f694aabb158a"
+        },
+        "values": {
+          "trafico_diario": 6500,
+          "antiguedad_anios": 14,
+          "reparaciones_24m": 3,
+          "tipo_via": "colectora",
+          "precipitacion_mm_30d": 25,
+          "severidad_inspeccionada": 2
+        },
+        "question": "¿Qué profundidad se mide en un bache?",
+        "location": {
+          "departamento": "La Libertad",
+          "provincia": "Trujillo",
+          "distrito": "Trujillo",
+          "via_o_sector": "Tramo simulado",
+          "coordenadas": null,
+          "origen": "simulado"
+        },
+        "decision_humana": true
+      },
+      "nodos_ejecutados": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre",
+        "revision",
+        "registro"
+      ],
+      "nodos_stream": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre",
+        "__interrupt__",
+        "revision",
+        "registro"
+      ],
+      "traza_interna": [
+        "verificar_metadatos",
+        "calcular_prioridad",
+        "detectar_danos",
+        "recuperar_normativa",
+        "evaluar_incertidumbre",
+        "revision_humana",
+        "registrar_inspeccion_preliminar"
+      ],
+      "salida": {
+        "estado_final": "aprobado",
+        "mensaje_estado": "Revisión humana aprobada: expediente preliminar validado y listo para exportar.",
+        "entrada_valida": true,
+        "approved": true,
+        "tiene_expediente": true,
+        "estado_final_expediente": "aprobado",
+        "severidad_inspeccionada": 2,
+        "severidad_visual_estimada": 2,
+        "alerta_discrepancia": {
+          "activa": false,
+          "nivel": "ninguna",
+          "severidad_inspeccionada": 2,
+          "severidad_visual_estimada": 2,
+          "diferencia_absoluta": 0,
+          "reglas_activadas": [],
+          "motivo": "Consistencia aceptable entre severidad inspeccionada (2/3 · media) y severidad visual estimada (2/3 · media)."
+        },
+        "incertidumbre": {
+          "nivel": "baja",
+          "ml": "baja",
+          "vision": "baja",
+          "motivos": [],
+          "requiere_verificacion_campo": false
+        },
+        "vision_resumen": {
+          "estado": "evaluada",
+          "num_danos": 2,
+          "clases": [
+            "Bache",
+            "Bache"
+          ],
+          "confianzas": [
+            0.6181,
+            0.4814
+          ],
+          "incertidumbre_visual": "baja"
+        },
+        "prioridad_resumen": {
+          "clase": "media",
+          "puntaje": 60.4,
+          "nivel_incertidumbre": "baja",
+          "severidad_inspeccionada_conservada": 2
+        },
+        "errors": [],
+        "warnings": [
+          "Inspección sin coordenadas geográficas; se recomienda registrar latitud/longitud."
+        ],
+        "latencias_ms": {
+          "verificar_metadatos": 43.42,
+          "calcular_prioridad": 57.01,
+          "detectar_danos": 1381.22,
+          "recuperar_normativa": 101.57,
+          "evaluar_incertidumbre": 0.04,
+          "revision_humana": 0.06,
+          "registrar_inspeccion_preliminar": 0.01
+        }
+      }
+    },
+    "invalido": {
+      "escenario": "invalido",
+      "descripcion": "Entrada con imagen inválida (bytes corruptos); corte temprano tras verificar_metadatos.",
+      "entrada": {
+        "tramo": "PILOTO-INV",
+        "demo": true,
+        "imagen": {
+          "fuente": "bytes_invalidos",
+          "bytes": 16,
+          "sha256_12": "608dd2ec26bb"
+        },
+        "values": {
+          "trafico_diario": 6500,
+          "antiguedad_anios": 14,
+          "reparaciones_24m": 3,
+          "tipo_via": "colectora",
+          "precipitacion_mm_30d": 25,
+          "severidad_inspeccionada": 2
+        },
+        "question": "¿Qué profundidad se mide en un bache?",
+        "location": {
+          "departamento": "La Libertad",
+          "provincia": "Trujillo",
+          "distrito": "Trujillo",
+          "via_o_sector": "Tramo simulado",
+          "coordenadas": null,
+          "origen": "simulado"
+        },
+        "decision_humana": null
+      },
+      "nodos_ejecutados": [
+        "verificar_metadatos"
+      ],
+      "nodos_stream": [
+        "verificar_metadatos"
+      ],
+      "traza_interna": [
+        "verificar_metadatos"
+      ],
+      "salida": {
+        "estado_final": "entrada_invalida",
+        "mensaje_estado": "Validación de entrada y metadatos fallida: Imagen de entrada inválida o ilegible: formato de imagen no reconocido.",
+        "entrada_valida": false,
+        "approved": null,
+        "tiene_expediente": false,
+        "estado_final_expediente": null,
+        "severidad_inspeccionada": 2,
+        "severidad_visual_estimada": null,
+        "alerta_discrepancia": null,
+        "incertidumbre": null,
+        "vision_resumen": null,
+        "prioridad_resumen": null,
+        "errors": [
+          "Imagen de entrada inválida o ilegible: formato de imagen no reconocido."
+        ],
+        "warnings": [
+          "Inspección sin coordenadas geográficas; se recomienda registrar latitud/longitud."
+        ],
+        "latencias_ms": {
+          "verificar_metadatos": 222.21
+        }
+      }
+    },
+    "abstencion": {
+      "escenario": "abstencion",
+      "descripcion": "Imagen FHWA con baja confianza visual (incertidumbre alta -> abstencion_incertidumbre).",
+      "entrada": {
+        "tramo": "PILOTO-ABS",
+        "demo": true,
+        "imagen": {
+          "fuente": "data_sample/fhwa-bache.jpg",
+          "bytes": 11478,
+          "sha256_12": "a8ec5adb0a35"
+        },
+        "values": {
+          "trafico_diario": 6500,
+          "antiguedad_anios": 14,
+          "reparaciones_24m": 3,
+          "tipo_via": "colectora",
+          "precipitacion_mm_30d": 25,
+          "severidad_inspeccionada": 2
+        },
+        "question": "¿Qué profundidad se mide en un bache?",
+        "location": {
+          "departamento": "La Libertad",
+          "provincia": "Trujillo",
+          "distrito": "Trujillo",
+          "via_o_sector": "Tramo simulado",
+          "coordenadas": null,
+          "origen": "simulado"
+        },
+        "decision_humana": null
+      },
+      "nodos_ejecutados": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre"
+      ],
+      "nodos_stream": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre"
+      ],
+      "traza_interna": [
+        "verificar_metadatos",
+        "calcular_prioridad",
+        "detectar_danos",
+        "recuperar_normativa",
+        "evaluar_incertidumbre"
+      ],
+      "salida": {
+        "estado_final": "abstencion_incertidumbre",
+        "mensaje_estado": "Abstención por incertidumbre alta: el sistema no genera ni aprueba expediente preliminar automático. Motivos: Confianza visual baja o ausencia de hallazgos sobre el umbral. Criterio operativo de inspección (confianza visual >= 0.45, margen de prioridad ML >= 0.15 y respaldo normativo >= 0.08; congruente con la pauta operativa de que la fotografía RGB no reemplaza medición directa): requiere verificación en campo por un inspector antes de decidir acciones.",
+        "entrada_valida": true,
+        "approved": null,
+        "tiene_expediente": false,
+        "estado_final_expediente": null,
+        "severidad_inspeccionada": 2,
+        "severidad_visual_estimada": 1,
+        "alerta_discrepancia": {
+          "activa": false,
+          "nivel": "ninguna",
+          "severidad_inspeccionada": 2,
+          "severidad_visual_estimada": 1,
+          "diferencia_absoluta": 1,
+          "reglas_activadas": [],
+          "motivo": "Consistencia aceptable entre severidad inspeccionada (2/3 · media) y severidad visual estimada (1/3 · baja)."
+        },
+        "incertidumbre": {
+          "nivel": "alta",
+          "ml": "baja",
+          "vision": "alta",
+          "motivos": [
+            "Confianza visual baja o ausencia de hallazgos sobre el umbral."
+          ],
+          "requiere_verificacion_campo": true
+        },
+        "vision_resumen": {
+          "estado": "evaluada",
+          "num_danos": 1,
+          "clases": [
+            "Grieta"
+          ],
+          "confianzas": [
+            0.2932
+          ],
+          "incertidumbre_visual": "alta"
+        },
+        "prioridad_resumen": {
+          "clase": "media",
+          "puntaje": 60.4,
+          "nivel_incertidumbre": "baja",
+          "severidad_inspeccionada_conservada": 2
+        },
+        "errors": [],
+        "warnings": [
+          "Inspección sin coordenadas geográficas; se recomienda registrar latitud/longitud.",
+          "Incertidumbre conjunta alta: requiere verificación técnica obligatoria en campo."
+        ],
+        "latencias_ms": {
+          "verificar_metadatos": 0.67,
+          "calcular_prioridad": 17.04,
+          "detectar_danos": 884.22,
+          "recuperar_normativa": 5.37,
+          "evaluar_incertidumbre": 0.06
+        }
+      }
+    },
+    "rechazado": {
+      "escenario": "rechazado",
+      "descripcion": "Tramo ejemplo válido con rechazo humano (Command(resume=False)).",
+      "entrada": {
+        "tramo": "PILOTO-REJ",
+        "demo": true,
+        "imagen": {
+          "fuente": "data_sample/tramo-ejemplo.jpg",
+          "bytes": 143856,
+          "sha256_12": "f694aabb158a"
+        },
+        "values": {
+          "trafico_diario": 6500,
+          "antiguedad_anios": 14,
+          "reparaciones_24m": 3,
+          "tipo_via": "colectora",
+          "precipitacion_mm_30d": 25,
+          "severidad_inspeccionada": 2
+        },
+        "question": "¿Qué profundidad se mide en un bache?",
+        "location": {
+          "departamento": "La Libertad",
+          "provincia": "Trujillo",
+          "distrito": "Trujillo",
+          "via_o_sector": "Tramo simulado",
+          "coordenadas": null,
+          "origen": "simulado"
+        },
+        "decision_humana": false
+      },
+      "nodos_ejecutados": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre",
+        "revision"
+      ],
+      "nodos_stream": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre",
+        "__interrupt__",
+        "revision"
+      ],
+      "traza_interna": [
+        "verificar_metadatos",
+        "calcular_prioridad",
+        "detectar_danos",
+        "recuperar_normativa",
+        "evaluar_incertidumbre",
+        "revision_humana"
+      ],
+      "salida": {
+        "estado_final": "rechazado_humano",
+        "mensaje_estado": "Revisión humana rechazada por el inspector: no se guardó expediente preliminar ni se habilitó salida aprobada.",
+        "entrada_valida": true,
+        "approved": false,
+        "tiene_expediente": false,
+        "estado_final_expediente": null,
+        "severidad_inspeccionada": 2,
+        "severidad_visual_estimada": 2,
+        "alerta_discrepancia": {
+          "activa": false,
+          "nivel": "ninguna",
+          "severidad_inspeccionada": 2,
+          "severidad_visual_estimada": 2,
+          "diferencia_absoluta": 0,
+          "reglas_activadas": [],
+          "motivo": "Consistencia aceptable entre severidad inspeccionada (2/3 · media) y severidad visual estimada (2/3 · media)."
+        },
+        "incertidumbre": {
+          "nivel": "baja",
+          "ml": "baja",
+          "vision": "baja",
+          "motivos": [],
+          "requiere_verificacion_campo": false
+        },
+        "vision_resumen": {
+          "estado": "evaluada",
+          "num_danos": 2,
+          "clases": [
+            "Bache",
+            "Bache"
+          ],
+          "confianzas": [
+            0.6181,
+            0.4814
+          ],
+          "incertidumbre_visual": "baja"
+        },
+        "prioridad_resumen": {
+          "clase": "media",
+          "puntaje": 60.4,
+          "nivel_incertidumbre": "baja",
+          "severidad_inspeccionada_conservada": 2
+        },
+        "errors": [],
+        "warnings": [
+          "Inspección sin coordenadas geográficas; se recomienda registrar latitud/longitud."
+        ],
+        "latencias_ms": {
+          "verificar_metadatos": 4.6,
+          "calcular_prioridad": 18.43,
+          "detectar_danos": 862.67,
+          "recuperar_normativa": 4.34,
+          "evaluar_incertidumbre": 0.03,
+          "revision_humana": 0.06
+        }
+      }
+    },
+    "discrepancia": {
+      "escenario": "discrepancia",
+      "descripcion": "Tramo válido con severidad_inspeccionada=0 frente a baches detectados (alerta_discrepancia activa).",
+      "entrada": {
+        "tramo": "PILOTO-DISC",
+        "demo": true,
+        "imagen": {
+          "fuente": "data_sample/tramo-ejemplo.jpg",
+          "bytes": 143856,
+          "sha256_12": "f694aabb158a"
+        },
+        "values": {
+          "trafico_diario": 500,
+          "antiguedad_anios": 4,
+          "reparaciones_24m": 0,
+          "tipo_via": "local",
+          "precipitacion_mm_30d": 10,
+          "severidad_inspeccionada": 0
+        },
+        "question": "¿Qué profundidad se mide en un bache?",
+        "location": {
+          "departamento": "La Libertad",
+          "provincia": "Trujillo",
+          "distrito": "Trujillo",
+          "via_o_sector": "Tramo simulado",
+          "coordenadas": null,
+          "origen": "simulado"
+        },
+        "decision_humana": true
+      },
+      "nodos_ejecutados": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre",
+        "revision",
+        "registro"
+      ],
+      "nodos_stream": [
+        "verificar_metadatos",
+        "prioridad",
+        "vision",
+        "evidencia",
+        "incertidumbre",
+        "__interrupt__",
+        "revision",
+        "registro"
+      ],
+      "traza_interna": [
+        "verificar_metadatos",
+        "calcular_prioridad",
+        "detectar_danos",
+        "recuperar_normativa",
+        "evaluar_incertidumbre",
+        "revision_humana",
+        "registrar_inspeccion_preliminar"
+      ],
+      "salida": {
+        "estado_final": "aprobado",
+        "mensaje_estado": "Revisión humana aprobada: expediente preliminar validado y listo para exportar.",
+        "entrada_valida": true,
+        "approved": true,
+        "tiene_expediente": true,
+        "estado_final_expediente": "aprobado",
+        "severidad_inspeccionada": 0,
+        "severidad_visual_estimada": 2,
+        "alerta_discrepancia": {
+          "activa": true,
+          "nivel": "alta",
+          "severidad_inspeccionada": 0,
+          "severidad_visual_estimada": 2,
+          "diferencia_absoluta": 2,
+          "reglas_activadas": [
+            "diferencia_niveles",
+            "severidad_baja_con_bache_confiable"
+          ],
+          "motivo": "Discrepancia detectada: diferencia de 2 niveles entre severidad inspeccionada (0/3 · ninguna) y visual estimada (2/3 · media); severidad inspeccionada baja/nula (0/3 · ninguna) pese a detectar al menos un Bache con confianza >= 0.50. Se conservan ambas severidades por separado para revisión en campo."
+        },
+        "incertidumbre": {
+          "nivel": "baja",
+          "ml": "baja",
+          "vision": "baja",
+          "motivos": [],
+          "requiere_verificacion_campo": false
+        },
+        "vision_resumen": {
+          "estado": "evaluada",
+          "num_danos": 2,
+          "clases": [
+            "Bache",
+            "Bache"
+          ],
+          "confianzas": [
+            0.6181,
+            0.4814
+          ],
+          "incertidumbre_visual": "baja"
+        },
+        "prioridad_resumen": {
+          "clase": "baja",
+          "puntaje": 0.0,
+          "nivel_incertidumbre": "baja",
+          "severidad_inspeccionada_conservada": 0
+        },
+        "errors": [],
+        "warnings": [
+          "Inspección sin coordenadas geográficas; se recomienda registrar latitud/longitud.",
+          "Discrepancia (alta): severidad inspeccionada 0/3 vs visual estimada 2/3."
+        ],
+        "latencias_ms": {
+          "verificar_metadatos": 7.42,
+          "calcular_prioridad": 18.07,
+          "detectar_danos": 755.89,
+          "recuperar_normativa": 5.64,
+          "evaluar_incertidumbre": 0.07,
+          "revision_humana": 0.03,
+          "registrar_inspeccion_preliminar": 0.01
+        }
+      }
+    }
+  }
+}

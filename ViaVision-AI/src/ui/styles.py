@@ -34,9 +34,16 @@ html, body, [class*="css"] {
 }
 
 .block-container {
-    padding-top: 1.5rem;
+    padding-top: 2rem;
     padding-bottom: 2.5rem;
     max-width: 1260px;
+    overflow: visible !important;
+}
+
+.block-container [data-testid="stVerticalBlock"],
+.block-container .element-container,
+.block-container .stMarkdown {
+    overflow: visible !important;
 }
 
 /* Cabecera institucional */
@@ -48,6 +55,7 @@ html, body, [class*="css"] {
     border-bottom: 4px solid #C85103;
     box-shadow: 0 8px 24px rgba(13, 19, 33, 0.14);
     margin-bottom: 1.25rem;
+    scroll-margin-top: 4.5rem;
 }
 
 .vv-hero-kicker {
@@ -79,7 +87,10 @@ html, body, [class*="css"] {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.9rem;
-    margin: 0.85rem 0 1.1rem 0;
+    margin: 1.05rem 0 1.15rem 0;
+    padding: 0.45rem 0.1rem 0.25rem 0.1rem;
+    overflow: visible;
+    scroll-margin-top: 4.75rem;
 }
 
 @media (max-width: 900px) {
@@ -94,6 +105,7 @@ html, body, [class*="css"] {
     border-radius: 12px;
     padding: 0.95rem 1.05rem;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    overflow: visible;
 }
 
 .vv-kpi-label {
@@ -186,6 +198,7 @@ html, body, [class*="css"] {
     border-radius: 12px;
     padding: 0.9rem 1.1rem;
     margin-top: 0.5rem;
+    scroll-margin-top: 4.75rem;
 }
 
 .vv-step {
@@ -290,6 +303,82 @@ div.stButton > button[kind="primary"] {
     border-radius: 10px;
     font-weight: 700;
     padding: 0.55rem 1.25rem;
+}
+
+/* Secciones ML y leyenda de evidencia */
+.vv-ml-section-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #1C4587;
+    margin: 0.55rem 0 0.2rem 0;
+}
+
+.vv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+    background: #EEF3F9;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #0F172A;
+    margin: 0.45rem 0 0.65rem 0;
+}
+
+.vv-legend-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+}
+
+[role="dialog"] [data-testid="stImage"],
+[role="dialog"] [data-testid="stImage"] > div {
+    width: 100% !important;
+}
+
+[role="dialog"] [data-testid="stImage"] img {
+    width: 100% !important;
+    max-width: 680px !important;
+    height: auto !important;
+    border-radius: 8px;
+}
+
+/* Animación discreta en panel de resultados */
+@keyframes vvFadeSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.vv-results-panel,
+.vv-kpi-grid,
+.vv-review-pending,
+.vv-review-approved {
+    animation: vvFadeSlideIn 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vv-results-panel,
+    .vv-kpi-grid,
+    .vv-review-pending,
+    .vv-review-approved {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
 }
 </style>
 """

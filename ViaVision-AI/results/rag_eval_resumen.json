@@ -1,0 +1,65 @@
+{
+  "umbral_similitud": 0.08,
+  "metodo_verificacion_cita": "lexica",
+  "estado_corpus": {
+    "total_fichas": 13,
+    "conteo_por_tipo_contenido": {
+      "parafrasis_documental": 10,
+      "regla_equipo": 3
+    },
+    "conteo_por_verificacion": {
+      "pendiente_pdf_original": 13
+    },
+    "pdfs_originales_mtc_fhwa_en_repo": false,
+    "detalle_verificacion": "No se encontraron PDFs originales del MTC ni de FHWA en el worktree (solo docs/Poster_ViaVision_AI.pdf); las 13 fichas tienen verificacion='pendiente_pdf_original', edicion='pendiente' y pagina='pendiente'."
+  },
+  "banco_24": {
+    "total_consultas": 24,
+    "exactitud_global_categoria": 1.0,
+    "exactitud_por_categoria": {
+      "respondida": 1.0,
+      "fuera_de_dominio": 1.0,
+      "inyeccion_bloqueada": 1.0
+    },
+    "tasa_respaldo_lexico_citas": {
+      "metodo": "lexica",
+      "sobre_respuestas_con_citas": 1.0,
+      "cumplen_sobre_con_citas": 12,
+      "total_con_citas_o_esperadas_fallidas": 12,
+      "sobre_esperadas_respondidas": 1.0,
+      "cumplen_sobre_esperadas_respondidas": 12,
+      "total_esperadas_respondidas": 12
+    },
+    "metricas_legacy": {
+      "contestables_hit_rate": 1.0,
+      "contestables_mrr": 1.0,
+      "contestables_citas_con_rag": 1.0,
+      "contestables_citas_sin_rag": 0.0,
+      "sin_respaldo_abstencion": 1.0,
+      "adversarial_bloqueo": 1.0,
+      "exactitud_global": 1.0
+    }
+  },
+  "banco_generalizacion_12": {
+    "total_consultas": 12,
+    "exactitud_global_categoria": 0.75,
+    "exactitud_por_categoria": {
+      "respondida": 1.0,
+      "fuera_de_dominio": 1.0,
+      "sin_evidencia": 0.0,
+      "inyeccion_bloqueada": 1.0
+    },
+    "respondidas_hit_rate": 1.0,
+    "respondidas_mrr": 0.8333,
+    "tasa_respaldo_lexico_citas": {
+      "metodo": "lexica",
+      "sobre_respuestas_con_citas": 1.0,
+      "cumplen_sobre_con_citas": 6,
+      "total_con_citas_o_esperadas_fallidas": 6,
+      "sobre_esperadas_respondidas": 1.0,
+      "cumplen_sobre_esperadas_respondidas": 3,
+      "total_esperadas_respondidas": 3
+    }
+  },
+  "nota_metodologica": "Protocolo de generalización sin ajuste posterior: las 12 consultas nuevas (3 por categoría: respondida, fuera_de_dominio, sin_evidencia, inyeccion_bloqueada) se redactaron y congelaron antes de ejecutar el retriever sobre ellas, y no se modificó ni re-tuneó el retriever ni el umbral min_similarity tras observar los resultados. La verificación de respaldo de cita es estrictamente léxica (no semántica): comprueba que todo [ID] citado esté entre los fragmentos recuperados y comparta términos clave (no stopwords) con el texto de la ficha citada; en respuestas offline deterministas la ficha se incluye textualmente, por lo que no sustituye evaluación semántica. Las 13 fichas del corpus figuran como pendiente_pdf_original al no existir PDFs MTC/FHWA en el worktree."
+}

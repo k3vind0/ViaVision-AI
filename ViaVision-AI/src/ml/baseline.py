@@ -5,7 +5,15 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 
 
 class SeverityTrafficRuleBaseline(BaseEstimator, ClassifierMixin):
-    """Clasificador baseline sin fuga basado en severidad reportada y tráfico diario."""
+    """Clasificador baseline sin fuga basado en severidad reportada y tráfico diario.
+
+    En ``fit(X, y)`` estima exclusivamente sobre ``X`` los percentiles ``[33.3, 66.7]``
+    de ``trafico_diario`` (``q33_``, ``q67_``) y la mediana de ``severidad_inspeccionada``
+    (``median_sev_``). Al ejecutarse dentro de ``GridSearchCV`` / validación cruzada, los
+    cuantiles se recalculan únicamente en cada fold de entrenamiento y luego en ``x_train``,
+    sin fuga desde validación ni test. Puntaje heurístico: ``sev + 0.8 * tier``
+    (``tier`` en ``{0, 1, 2}`` según ``q33_`` y ``q67_``) discretizado con ``[1.9, 3.5]``.
+    """
 
     classes_ = np.array(["baja", "media", "alta"])
 

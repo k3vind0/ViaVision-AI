@@ -1,7 +1,14 @@
 """Esquemas Pydantic v2 para validación de entradas, salidas estructuradas y expediente."""
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
+
+ESTADOS_FINALES = (
+    "entrada_invalida",
+    "abstencion_incertidumbre",
+    "rechazado_humano",
+    "aprobado",
+)
 
 
 class Coordenadas(BaseModel):
@@ -85,3 +92,10 @@ class ExpedientePreliminar(BaseModel):
     traza: list[str]
     latencias_ms: dict[str, float]
     nota: str
+    estado_final: Literal[
+        "entrada_invalida",
+        "abstencion_incertidumbre",
+        "rechazado_humano",
+        "aprobado",
+    ] = "aprobado"
+    alerta_discrepancia: Optional[dict[str, Any]] = None

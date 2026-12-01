@@ -1,4 +1,5 @@
 """Detección de deterioros viales mediante YOLO11n exportado a ONNX."""
+from ast import literal_eval
 from functools import lru_cache
 from io import BytesIO
 
@@ -9,7 +10,11 @@ from src.config import ROOT, get_logger, load_settings
 
 logger = get_logger(__name__)
 
+# Etiquetas de respaldo para modelos YOLO ONNX de 4 clases (output.shape[0] == 8).
+# El artefacto incluido models/road_damage.onnx exporta 3 clases (output.shape[0] == 7):
+# ['Bache', 'Grieta', 'Tapa de registro'], sin subtipos de grieta.
 LABELS = ["Grieta longitudinal", "Grieta transversal", "Fisuración por fatiga", "Bache"]
+CLASSES_3_ONNX = ["Bache", "Grieta", "Tapa de registro"]
 
 
 def _vision_cfg() -> dict:
@@ -33,6 +38,48 @@ def session():
     model_path = ROOT / rel
     logger.info("Cargando detector ONNX desde %s", model_path)
     return ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+
+
+def inspect_model_classes() -> dict:
+    """Inspecciona las clases reales exportadas en el artefacto ONNX y las activas tras filtros."""
+    cfg = _vision_cfg()
+    rel = cfg.get("model_path", "models/road_damage.onnx")
+    model_path = ROOT / rel
+    excluded = sorted(set(cfg.get("excluded_classes", ["Tapa de registro"])))
+    if not model_path.is_file():
+        return {
+            "artefacto": str(rel),
+            "disponible": False,
+            "clases_originales_onnx": [],
+            "clases_mapeadas_detector": [],
+            "clases_excluidas_config": excluded,
+            "clases_activas": [],
+        }
+
+    model = session()
+    out_shape = list(model.get_outputs()[0].shape)
+    channels = out_shape[1] if len(out_shape) >= 2 and isinstance(out_shape[1], int) else 7
+    mapped = list(CLASSES_3_ONNX if channels == 7 else LABELS)
+    raw_names = model.get_modelmeta().custom_metadata_map.get("names")
+    onnx_names: list[str] = []
+    if raw_names:
+        try:
+            parsed = literal_eval(raw_names)
+            if isinstance(parsed, dict):
+                onnx_names = [str(parsed[k]) for k in sorted(parsed)]
+        except (ValueError, SyntaxError):
+            onnx_names = [str(raw_names)]
+
+    active = [c for c in mapped if c not in excluded]
+    return {
+        "artefacto": str(rel),
+        "disponible": True,
+        "tensor_salida_shape": out_shape,
+        "clases_originales_onnx": onnx_names,
+        "clases_mapeadas_detector": mapped,
+        "clases_excluidas_config": excluded,
+        "clases_activas": active,
+    }
 
 
 def iou(a: list[int] | list[float], b: list[int] | list[float]) -> float:
@@ -89,7 +136,7 @@ def detectar_danos(raw: bytes, confidence: float | None = None) -> dict:
     if output.ndim != 2 or output.shape[0] not in (7, 8):
         raise ValueError("El modelo debe exportar YOLO ONNX sin NMS de tres o cuatro clases.")
 
-    labels = ["Bache", "Grieta", "Tapa de registro"] if output.shape[0] == 7 else LABELS
+    labels = CLASSES_3_ONNX if output.shape[0] == 7 else LABELS
     candidates = []
     for x, y, bw, bh, *scores in output.T:
         cls = int(np.argmax(scores))

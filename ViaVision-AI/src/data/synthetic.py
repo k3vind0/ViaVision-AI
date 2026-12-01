@@ -20,8 +20,23 @@ def generate_synthetic_tramos(
 ) -> pd.DataFrame:
     """Genera observaciones sintéticas agrupadas manteniendo coherencia física por tramo.
 
-    Cada id_tramo conserva constante su tipo_via y una progresión consistente de
-    antigüedad y rango de tráfico vehicular entre inspecciones.
+    Metodología de generación sintética:
+    - Cada ``id_tramo`` (``SIM-000`` .. ``SIM-{n_tramos-1}``) conserva constante su
+      ``tipo_via`` (muestreado con probabilidades ``[0.40, 0.35, 0.25]`` para
+      ``["local", "colectora", "arterial"]``), un tráfico base entero en
+      ``_TRAFFIC_BY_ROAD[tipo_via]`` (``local: [300, 3200)``, ``colectora: [2500, 7200)``,
+      ``arterial: [5500, 10200)``) y una antigüedad inicial en ``[1, 30]``.
+    - Para cada observación intra-tramo (``obs_idx = 0 .. obs_per_tramo-1``):
+      ``trafico_diario = clip(round(base_traffic * U(0.88, 1.12)), 100, 10500)``,
+      ``antiguedad_anios = clip(base_age + obs_idx, 0, 100)``,
+      ``reparaciones_24m ~ U{0..7}``, ``precipitacion_mm_30d ~ U{0..159}`` y
+      ``severidad_inspeccionada ~ U{0..3}``.
+    - Puntaje latente exacto:
+      ``score = trafico_diario / 2800.0 + antiguedad_anios / 18.0 + reparaciones_24m / 5.5``
+      ``+ precipitacion_mm_30d / 180.0 + severidad_inspeccionada * 1.10 + road_bonus``
+      ``+ Normal(0.0, 0.55)``, con ``road_bonus = {"local": 0.0, "colectora": 0.35, "arterial": 0.65}``.
+    - Umbrales de discretización (``np.digitize(score, [4.35, 6.65])``):
+      ``score < 4.35 -> "baja"``, ``4.35 <= score < 6.65 -> "media"``, ``score >= 6.65 -> "alta"``.
     """
     settings = load_settings().get("ml", {})
     classes = settings.get("classes", ["baja", "media", "alta"])

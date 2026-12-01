@@ -1,4 +1,4 @@
-"""Evalúa detecciones contra cajas verificadas de calles y recorridos nuevos."""
+"""Evalúa detecciones contra cajas verificadas de un manifiesto JSON."""
 import argparse
 import json
 from pathlib import Path
@@ -12,7 +12,12 @@ def evaluate(manifest_path: Path, output_json: Path | None = None, figure_path: 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("manifest", type=Path)
+    p.add_argument(
+        "manifest",
+        nargs="?",
+        type=Path,
+        default=Path("data_sample/vision_demo_manifest.json"),
+    )
     p.add_argument("--output", type=Path, default=None)
     p.add_argument("--figure", type=Path, default=None)
     args = p.parse_args()

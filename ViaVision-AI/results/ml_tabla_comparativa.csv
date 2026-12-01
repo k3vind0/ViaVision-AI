@@ -1,6 +1,6 @@
-modelo,tipo,f1_train,f1_validacion,f1_validacion_std,f1_test,mae_train,mae_ordinal_test,exactitud_test
-regla_baseline,baseline,0.6724,0.6609,0.0728,0.6033,0.3519,0.4111,0.5889
-dummy_frecuente,baseline,0.2027,0.2028,0.0007,0.2381,0.563,0.4444,0.5556
-regresion_logistica,candidato,0.9065,0.8733,0.0566,0.871,0.0963,0.1222,0.8778
-random_forest,candidato,1.0,0.7927,0.0594,0.8477,0.0,0.1444,0.8556
-gradient_boosting,candidato,0.9926,0.81,0.0654,0.779,0.0074,0.2111,0.7889
+modelo,tipo,f1_train,f1_validacion,f1_validacion_std,f1_test,macro_f1,recall_alta_train,recall_alta,mae_train,mae_ordinal_test,mae_ordinal,exactitud_test,n_obs_train,n_tramos_train,n_obs_test,n_tramos_test,soporte_train_baja,soporte_train_media,soporte_train_alta,soporte_test_baja,soporte_test_media,soporte_test_alta,cv_folds,cv_n_obs_val,cv_n_tramos_val
+regla_baseline,baseline,0.6724,0.6609,0.0728,0.6033,0.6033,0.7432,0.7143,0.3519,0.4111,0.4111,0.5889,270,90,90,30,78,118,74,19,50,21,4,69|66|66|69,23|22|22|23
+dummy_frecuente,baseline,0.2027,0.2028,0.0007,0.2381,0.2381,0.0,0.0,0.563,0.4444,0.4444,0.5556,270,90,90,30,78,118,74,19,50,21,4,69|66|66|69,23|22|22|23
+regresion_logistica,candidato,0.9065,0.8733,0.0566,0.871,0.871,0.9189,0.8095,0.0963,0.1222,0.1222,0.8778,270,90,90,30,78,118,74,19,50,21,4,69|66|66|69,23|22|22|23
+random_forest,candidato,1.0,0.7927,0.0594,0.8477,0.8477,1.0,0.7619,0.0,0.1444,0.1444,0.8556,270,90,90,30,78,118,74,19,50,21,4,69|66|66|69,23|22|22|23
+gradient_boosting,candidato,0.9926,0.81,0.0654,0.779,0.779,0.973,0.7143,0.0074,0.2111,0.2111,0.7889,270,90,90,30,78,118,74,19,50,21,4,69|66|66|69,23|22|22|23

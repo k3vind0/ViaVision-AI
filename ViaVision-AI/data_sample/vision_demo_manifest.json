@@ -1,24 +1,64 @@
 {
-  "alcance": "Verificación de protocolo de evaluación visual sobre las 2 imágenes incluidas en data_sample (no constituye evaluación de campo independiente; tramo-ejemplo.jpg proviene del repositorio del modelo externo y fhwa-bache.jpg ilustra un fallo de clasificación/localización).",
+  "alcance": "Verificación de protocolo de evaluación visual sobre las 2 imágenes incluidas en data_sample (muestra de demostración sin validez estadística; tramo-ejemplo.jpg comparte origen con el repositorio del modelo ONNX y fhwa-bache.jpg ilustra un fallo operativo compuesto).",
   "muestras": [
     {
       "imagen": "tramo-ejemplo.jpg",
       "calle": "Muestra externa sample4 (Arcioni/Aryan)",
       "recorrido": "demo-externo",
+      "procedencia": "Repositorio externo Rishabh-bgp/machine-learning-part-3 (commit 31406345c784f2e66216f42a221627da2e26e7c8, docs/samples/sample4.jpg, 640x360 px; dataset atribuido a Lorenzo Arcioni, MIT); origen compartido con el repositorio del modelo ONNX; no se asume ni se descarta su uso en entrenamiento",
+      "metodo_anotacion_cajas": "no documentado en el repositorio; pendiente de confirmar por el equipo",
       "cajas": [
         {"clase": "Bache", "caja": [162, 139, 281, 234]},
         {"clase": "Bache", "caja": [341, 63, 421, 97]}
       ],
-      "nota": "Dos baches visibles con agua superficial; origen compartido con el repositorio del modelo."
+      "nota": "Dos baches visibles con agua superficial; origen compartido con el repositorio del modelo ONNX; no se asume ni se descarta su uso en entrenamiento. Nota factual: las coordenadas de las 2 cajas GT coinciden exactamente (IoU = 1.0) con las predicciones de YOLO11n ONNX a umbral >= 0.25."
     },
     {
       "imagen": "fhwa-bache.jpg",
       "calle": "FHWA-HRT-13-092 Fig. 28",
       "recorrido": "fhwa-control",
+      "procedencia": "FHWA-HRT-13-092, capítulo 1, figura 28 (303x193 px; https://www.fhwa.dot.gov/publications/research/infrastructure/pavements/ltpp/13092/images/image030.jpg); fuente externa independiente del repositorio del modelo ONNX",
+      "metodo_anotacion_cajas": "no documentado en el repositorio; pendiente de confirmar por el equipo",
       "cajas": [
         {"clase": "Bache", "caja": [102, 60, 178, 86]}
       ],
-      "nota": "Caso de error documentado: bache pequeño en toma inclinada clasificado erróneamente como Grieta (29%) con caja sobredimensionada."
+      "nota": "Caso de error documentado: bache pequeño en toma inclinada (GT Bache [102, 60, 178, 86]). La caja GT no coincide con la predicción operativa (>= 0.25) del detector: a 0.25 predice Grieta (0.2932, [52, 8, 302, 189], IoU=0.0437), mientras que a 0.01 existe una detección Bache bien localizada ([101, 58, 175, 85], IoU=0.8492) con confianza 0.1635 (< 0.25).",
+      "diagnostico": {
+        "clase_gt": "Bache",
+        "caja_gt": [102, 60, 178, 86],
+        "score_maximo_global": 0.2932,
+        "clase_score_maximo": "Grieta",
+        "caja_score_maximo": [52, 8, 302, 189],
+        "iou_score_maximo_con_gt": 0.0437,
+        "score_maximo_clase_gt": 0.1635,
+        "caja_score_maximo_clase_gt": [101, 58, 175, 85],
+        "iou_clase_gt_con_gt": 0.8492,
+        "por_umbral": {
+          "0.01": {
+            "detecciones": 4,
+            "clase_predicha_top": "Grieta",
+            "score_maximo": 0.2932,
+            "iou_top_con_gt": 0.0437,
+            "score_clase_gt": 0.1635,
+            "iou_clase_gt_con_gt": 0.8492
+          },
+          "0.25": {
+            "detecciones": 1,
+            "clase_predicha": "Grieta",
+            "score_maximo": 0.2932,
+            "iou_con_gt": 0.0437,
+            "fallo_operativo": "compuesto: fallo de confianza en la clase correcta Bache (localizada con IoU=0.8492 y score 0.1635 < 0.25) más fallo de clase y localización en la única caja emitida (Grieta 0.2932, IoU=0.0437 -> 1 FP Grieta y 1 FN Bache)"
+          },
+          "0.50": {
+            "detecciones": 0,
+            "clase_predicha": null,
+            "score_maximo": 0.2932,
+            "iou_con_gt": null,
+            "fallo_operativo": "confianza (ninguna detección supera 0.50 -> 0 FP y 1 FN Bache)"
+          }
+        },
+        "tipo_fallo_umbral_operativo": "confianza para la clase correcta Bache (0.1635 < 0.25 y < 0.50, pese a IoU=0.8492) + clase y localización en la detección emitida a 0.25 (Grieta, [52, 8, 302, 189], IoU=0.0437)"
+      }
     }
   ]
 }

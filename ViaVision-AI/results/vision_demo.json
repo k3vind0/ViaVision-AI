@@ -1,75 +1,226 @@
 {
-  "alcance": "Verificación de protocolo de evaluación visual sobre las 2 imágenes incluidas en data_sample (no constituye evaluación de campo independiente; tramo-ejemplo.jpg proviene del repositorio del modelo externo y fhwa-bache.jpg ilustra un fallo de clasificación/localización).",
-  "imagenes": 2,
-  "mAP50": 0.8653,
-  "ap50": {
-    "Bache": 0.8653
+  "alcance": "Verificación de protocolo de evaluación visual sobre las 2 imágenes incluidas en data_sample (muestra de demostración sin validez estadística; tramo-ejemplo.jpg comparte origen con el repositorio del modelo ONNX y fhwa-bache.jpg ilustra un fallo operativo compuesto).",
+  "dataset": {
+    "tipo": "demostración",
+    "n_imagenes": 2,
+    "imagenes": [
+      "tramo-ejemplo.jpg",
+      "fhwa-bache.jpg"
+    ],
+    "validez_estadistica": false,
+    "nota": "Conjunto de demostración sin validez estadística ni independencia de campo (2 imágenes ilustrativas; no sustituye un conjunto anotado independiente por calle/recorrido)."
   },
-  "recall_umbral_025": {
-    "Bache": 0.6667
+  "ap_por_clase": {
+    "confianza_ranking": 0.01,
+    "iou_umbral": 0.5,
+    "metodo": "COCO-101 (interpolación en 101 puntos de recall: np.linspace(0, 1, 101))",
+    "mAP50": 0.8653,
+    "clases": {
+      "Bache": 0.8653,
+      "Grieta": null
+    },
+    "nota_alcance": "El AP@50 mide la calidad del ranking sobre todas las detecciones >= 0.01 (incluyendo cajas descartadas en el punto operativo, como Bache=0.1635 en fhwa-bache.jpg), y NO es el recall ni la precisión del punto operativo."
   },
-  "precision_umbral_025": {
-    "Bache": 1.0
-  },
-  "falsas_alarmas_por_recorrido": {
-    "demo-externo": 0,
-    "fhwa-control": 1
-  },
-  "comparativa_modelos": {
-    "yolo11n_umbral_025": {
-      "mAP50": 0.8653,
-      "ap50": {
-        "Bache": 0.8653
+  "tabla_por_umbral": [
+    {
+      "umbral": 0.25,
+      "clase": "Bache",
+      "soporte_gt": 3,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "estado": "evaluado"
+    },
+    {
+      "umbral": 0.25,
+      "clase": "Grieta",
+      "soporte_gt": 0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "estado": "solo_falsos_positivos"
+    },
+    {
+      "umbral": 0.25,
+      "clase": "micro_global",
+      "soporte_gt": 3,
+      "tp": 2,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.6667,
+      "recall": 0.6667,
+      "estado": "evaluado"
+    },
+    {
+      "umbral": 0.5,
+      "clase": "Bache",
+      "soporte_gt": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "estado": "evaluado"
+    },
+    {
+      "umbral": 0.5,
+      "clase": "Grieta",
+      "soporte_gt": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "estado": "sin_positivos_evaluables"
+    },
+    {
+      "umbral": 0.5,
+      "clase": "micro_global",
+      "soporte_gt": 3,
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "estado": "evaluado"
+    }
+  ],
+  "puntos_operativos": {
+    "modelo": "YOLO11n ONNX (models/road_damage.onnx)",
+    "nota": "Los umbrales 0.25 y 0.50 corresponden a dos puntos operativos del mismo modelo YOLO11n ONNX y NO a dos modelos entrenados distintos.",
+    "umbrales": {
+      "0.25": {
+        "umbral_confianza": 0.25,
+        "iou_umbral": 0.5,
+        "micro_global": {
+          "umbral": 0.25,
+          "clase": "micro_global",
+          "soporte_gt": 3,
+          "tp": 2,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "estado": "evaluado"
+        },
+        "falsas_alarmas_por_recorrido": {
+          "demo-externo": 0,
+          "fhwa-control": 1
+        }
       },
-      "recall": {
-        "Bache": 0.6667
-      },
-      "precision": {
-        "Bache": 1.0
-      },
-      "falsas_alarmas_por_recorrido": {
-        "demo-externo": 0,
-        "fhwa-control": 1
+      "0.50": {
+        "umbral_confianza": 0.5,
+        "iou_umbral": 0.5,
+        "micro_global": {
+          "umbral": 0.5,
+          "clase": "micro_global",
+          "soporte_gt": 3,
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333,
+          "estado": "evaluado"
+        },
+        "falsas_alarmas_por_recorrido": {
+          "demo-externo": 0,
+          "fhwa-control": 0
+        }
       }
     },
-    "yolo11n_umbral_050": {
-      "mAP50": 0.8653,
-      "ap50": {
-        "Bache": 0.8653
-      },
-      "recall": {
-        "Bache": 0.3333
-      },
-      "precision": {
-        "Bache": 1.0
-      },
-      "falsas_alarmas_por_recorrido": {
-        "demo-externo": 0,
-        "fhwa-control": 0
-      }
-    },
-    "baseline_contraste_local": {
-      "mAP50": 0.0,
-      "ap50": {
-        "Bache": 0.0
-      },
-      "recall": {
-        "Bache": 0.0
-      },
-      "precision": {
-        "Bache": 0.0
-      },
+    "heuristica_contraste_sin_entrenamiento": {
+      "etiqueta": "heurística de contraste sin entrenamiento",
+      "funcion": "_contrast_baseline",
+      "nota": "Heurística determinista sin entrenamiento basada en contraste oscuro local (umbral media - 2*std, confianza fija 0.30); no constituye una CNN baseline entrenada.",
+      "tabla": [
+        {
+          "umbral": 0.25,
+          "clase": "Bache",
+          "soporte_gt": 3,
+          "tp": 0,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "estado": "evaluado"
+        },
+        {
+          "umbral": 0.25,
+          "clase": "micro_global",
+          "soporte_gt": 3,
+          "tp": 0,
+          "fp": 2,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "estado": "evaluado"
+        }
+      ],
       "falsas_alarmas_por_recorrido": {
         "demo-externo": 1,
         "fhwa-control": 1
       }
     }
   },
+  "brechas_vs_guia": {
+    "clases_reales_onnx": {
+      "artefacto": "models/road_damage.onnx",
+      "disponible": true,
+      "tensor_salida_shape": [
+        1,
+        7,
+        8400
+      ],
+      "clases_originales_onnx": [
+        "Pothole",
+        "Crack",
+        "Manhole"
+      ],
+      "clases_mapeadas_detector": [
+        "Bache",
+        "Grieta",
+        "Tapa de registro"
+      ],
+      "clases_excluidas_config": [
+        "Tapa de registro"
+      ],
+      "clases_activas": [
+        "Bache",
+        "Grieta"
+      ],
+      "labels_4_clases_en_detector_py": [
+        "Grieta longitudinal",
+        "Grieta transversal",
+        "Fisuración por fatiga",
+        "Bache"
+      ]
+    },
+    "brechas": [
+      {
+        "id": "falta_cnn_baseline_entrenada",
+        "descripcion": "No se entrenó una CNN baseline propia ni se reentrenó el detector; solo se evalúa el modelo externo YOLO11n ONNX y una heurística de contraste sin entrenamiento."
+      },
+      {
+        "id": "falta_subtipos_de_grieta",
+        "descripcion": "El artefacto ONNX real solo exporta clases ['Pothole', 'Crack', 'Manhole'] mapeadas a ['Bache', 'Grieta', 'Tapa de registro'] (clases activas tras exclusión: ['Bache', 'Grieta']). No distingue subtipos de grieta como los definidos en detector.LABELS (['Grieta longitudinal', 'Grieta transversal', 'Fisuración por fatiga', 'Bache']), que solo aplican a una salida de 4 clases (shape[0] == 8) no presente en models/road_damage.onnx."
+      },
+      {
+        "id": "falta_split_por_calle_recorrido",
+        "descripcion": "No existe partición train/val/test agrupada por calle o recorrido sobre datos de campo; el manifiesto actual solo reúne 2 imágenes de demostración."
+      }
+    ]
+  },
   "detalle_por_imagen": [
     {
       "imagen": "tramo-ejemplo.jpg",
       "calle": "Muestra externa sample4 (Arcioni/Aryan)",
       "recorrido": "demo-externo",
+      "procedencia": "Repositorio externo Rishabh-bgp/machine-learning-part-3 (commit 31406345c784f2e66216f42a221627da2e26e7c8, docs/samples/sample4.jpg, 640x360 px; dataset atribuido a Lorenzo Arcioni, MIT); origen compartido con el repositorio del modelo ONNX; no se asume ni se descarta su uso en entrenamiento",
+      "metodo_anotacion_cajas": "no documentado en el repositorio; pendiente de confirmar por el equipo",
       "gt_count": 2,
       "predicciones_025": [
         {
@@ -93,6 +244,18 @@
           "confianza": 0.48144668340682983
         }
       ],
+      "predicciones_050": [
+        {
+          "clase": "Bache",
+          "caja": [
+            162,
+            139,
+            281,
+            234
+          ],
+          "confianza": 0.6181411147117615
+        }
+      ],
       "iou_por_gt": [
         {
           "gt_clase": "Bache",
@@ -102,8 +265,9 @@
             281,
             234
           ],
-          "mejor_iou_misma_clase": 1.0,
-          "mejor_iou_cualquier_clase": 1.0
+          "mejor_iou_misma_clase_025": 1.0,
+          "mejor_iou_cualquier_clase_025": 1.0,
+          "mejor_iou_misma_clase_001": 1.0
         },
         {
           "gt_clase": "Bache",
@@ -113,16 +277,19 @@
             421,
             97
           ],
-          "mejor_iou_misma_clase": 1.0,
-          "mejor_iou_cualquier_clase": 1.0
+          "mejor_iou_misma_clase_025": 1.0,
+          "mejor_iou_cualquier_clase_025": 1.0,
+          "mejor_iou_misma_clase_001": 1.0
         }
       ],
-      "nota_caso": "Dos baches visibles con agua superficial; origen compartido con el repositorio del modelo."
+      "nota_caso": "Dos baches visibles con agua superficial; origen compartido con el repositorio del modelo ONNX; no se asume ni se descarta su uso en entrenamiento. Nota factual: las coordenadas de las 2 cajas GT coinciden exactamente (IoU = 1.0) con las predicciones de YOLO11n ONNX a umbral >= 0.25."
     },
     {
       "imagen": "fhwa-bache.jpg",
       "calle": "FHWA-HRT-13-092 Fig. 28",
       "recorrido": "fhwa-control",
+      "procedencia": "FHWA-HRT-13-092, capítulo 1, figura 28 (303x193 px; https://www.fhwa.dot.gov/publications/research/infrastructure/pavements/ltpp/13092/images/image030.jpg); fuente externa independiente del repositorio del modelo ONNX",
+      "metodo_anotacion_cajas": "no documentado en el repositorio; pendiente de confirmar por el equipo",
       "gt_count": 1,
       "predicciones_025": [
         {
@@ -136,6 +303,7 @@
           "confianza": 0.2932160198688507
         }
       ],
+      "predicciones_050": [],
       "iou_por_gt": [
         {
           "gt_clase": "Bache",
@@ -145,11 +313,63 @@
             178,
             86
           ],
-          "mejor_iou_misma_clase": 0.0,
-          "mejor_iou_cualquier_clase": 0.0437
+          "mejor_iou_misma_clase_025": 0.0,
+          "mejor_iou_cualquier_clase_025": 0.0437,
+          "mejor_iou_misma_clase_001": 0.8492
         }
       ],
-      "nota_caso": "Caso de error documentado: bache pequeño en toma inclinada clasificado erróneamente como Grieta (29%) con caja sobredimensionada."
+      "nota_caso": "Caso de error documentado: bache pequeño en toma inclinada (GT Bache [102, 60, 178, 86]). La caja GT no coincide con la predicción operativa (>= 0.25) del detector: a 0.25 predice Grieta (0.2932, [52, 8, 302, 189], IoU=0.0437), mientras que a 0.01 existe una detección Bache bien localizada ([101, 58, 175, 85], IoU=0.8492) con confianza 0.1635 (< 0.25).",
+      "diagnostico": {
+        "clase_gt": "Bache",
+        "caja_gt": [
+          102,
+          60,
+          178,
+          86
+        ],
+        "score_maximo_global": 0.2932,
+        "clase_score_maximo": "Grieta",
+        "caja_score_maximo": [
+          52,
+          8,
+          302,
+          189
+        ],
+        "iou_score_maximo_con_gt": 0.0437,
+        "score_maximo_clase_gt": 0.1635,
+        "caja_score_maximo_clase_gt": [
+          101,
+          58,
+          175,
+          85
+        ],
+        "iou_clase_gt_con_gt": 0.8492,
+        "por_umbral": {
+          "0.01": {
+            "detecciones": 4,
+            "clase_predicha_top": "Grieta",
+            "score_maximo": 0.2932,
+            "iou_top_con_gt": 0.0437,
+            "score_clase_gt": 0.1635,
+            "iou_clase_gt_con_gt": 0.8492
+          },
+          "0.25": {
+            "detecciones": 1,
+            "clase_predicha": "Grieta",
+            "score_maximo": 0.2932,
+            "iou_con_gt": 0.0437,
+            "fallo_operativo": "compuesto: fallo de confianza en la clase correcta Bache (localizada con IoU=0.8492 y score 0.1635 < 0.25) más fallo de clase y localización en la única caja emitida (Grieta 0.2932, IoU=0.0437 -> 1 FP Grieta y 1 FN Bache)"
+          },
+          "0.50": {
+            "detecciones": 0,
+            "clase_predicha": null,
+            "score_maximo": 0.2932,
+            "iou_con_gt": null,
+            "fallo_operativo": "confianza (ninguna detección supera 0.50 -> 0 FP y 1 FN Bache)"
+          }
+        },
+        "tipo_fallo_umbral_operativo": "confianza para la clase correcta Bache (0.1635 < 0.25 y < 0.50, pese a IoU=0.8492) + clase y localización en la detección emitida a 0.25 (Grieta, [52, 8, 302, 189], IoU=0.0437)"
+      }
     }
   ]
 }

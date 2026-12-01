@@ -10,15 +10,248 @@
   "test": 90,
   "grupos_train": 90,
   "grupos_test": 30,
+  "particiones": {
+    "total": {
+      "n_obs": 360,
+      "n_tramos": 120,
+      "soporte_clases": {
+        "baja": 97,
+        "media": 168,
+        "alta": 95
+      }
+    },
+    "train": {
+      "n_obs": 270,
+      "n_tramos": 90,
+      "soporte_clases": {
+        "baja": 78,
+        "media": 118,
+        "alta": 74
+      }
+    },
+    "test": {
+      "n_obs": 90,
+      "n_tramos": 30,
+      "soporte_clases": {
+        "baja": 19,
+        "media": 50,
+        "alta": 21
+      }
+    },
+    "cv_folds": [
+      {
+        "fold": 1,
+        "train": {
+          "n_obs": 201,
+          "n_tramos": 67,
+          "soporte_clases": {
+            "baja": 58,
+            "media": 88,
+            "alta": 55
+          }
+        },
+        "validacion": {
+          "n_obs": 69,
+          "n_tramos": 23,
+          "soporte_clases": {
+            "baja": 20,
+            "media": 30,
+            "alta": 19
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "train": {
+          "n_obs": 204,
+          "n_tramos": 68,
+          "soporte_clases": {
+            "baja": 59,
+            "media": 89,
+            "alta": 56
+          }
+        },
+        "validacion": {
+          "n_obs": 66,
+          "n_tramos": 22,
+          "soporte_clases": {
+            "baja": 19,
+            "media": 29,
+            "alta": 18
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "train": {
+          "n_obs": 204,
+          "n_tramos": 68,
+          "soporte_clases": {
+            "baja": 59,
+            "media": 89,
+            "alta": 56
+          }
+        },
+        "validacion": {
+          "n_obs": 66,
+          "n_tramos": 22,
+          "soporte_clases": {
+            "baja": 19,
+            "media": 29,
+            "alta": 18
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "train": {
+          "n_obs": 201,
+          "n_tramos": 67,
+          "soporte_clases": {
+            "baja": 58,
+            "media": 88,
+            "alta": 55
+          }
+        },
+        "validacion": {
+          "n_obs": 69,
+          "n_tramos": 23,
+          "soporte_clases": {
+            "baja": 20,
+            "media": 30,
+            "alta": 19
+          }
+        }
+      }
+    ]
+  },
+  "metodologia": {
+    "generacion_sintetica": {
+      "descripcion": "Generación sintética agrupada por id_tramo (120 tramos, 3 obs/tramo, seed=42) manteniendo constante tipo_via y progresión monotónica de antiguedad_anios.",
+      "trafico_base_por_tipo_via": {
+        "local": [
+          300,
+          3200
+        ],
+        "colectora": [
+          2500,
+          7200
+        ],
+        "arterial": [
+          5500,
+          10200
+        ]
+      },
+      "perturbacion_trafico_intra_tramo": "clip(round(base_traffic * Uniform(0.88, 1.12)), 100, 10500)",
+      "bonus_tipo_via": {
+        "local": 0.0,
+        "colectora": 0.35,
+        "arterial": 0.65
+      },
+      "formula_puntaje": "score = trafico_diario / 2800.0 + antiguedad_anios / 18.0 + reparaciones_24m / 5.5 + precipitacion_mm_30d / 180.0 + severidad_inspeccionada * 1.10 + road_bonus + Normal(0.0, 0.55)",
+      "ruido_gaussiano": {
+        "media": 0.0,
+        "desviacion_estandar": 0.55
+      },
+      "umbrales_clases": {
+        "baja": "score < 4.35",
+        "media": "4.35 <= score < 6.65",
+        "alta": "score >= 6.65"
+      }
+    },
+    "particion_holdout": {
+      "metodo": "GroupShuffleSplit",
+      "columna_agrupacion": "id_tramo",
+      "test_size": 0.25,
+      "random_state": 42,
+      "tramos_disjuntos_verificados": true
+    },
+    "validacion_cruzada": {
+      "metodo": "StratifiedGroupKFold",
+      "n_splits": 4,
+      "shuffle": true,
+      "random_state": 42,
+      "columna_agrupacion": "id_tramo",
+      "solo_sobre_train": true,
+      "tramos_disjuntos_por_fold_verificados": true
+    },
+    "control_fugas_preprocesamiento": "Todos los imputadores, escaladores (StandardScaler) y codificadores (OneHotEncoder) se encapsulan dentro de Pipeline de scikit-learn, y SeverityTrafficRuleBaseline calcula percentiles [33.3, 66.7] de trafico_diario y mediana de severidad únicamente dentro de fit(). GridSearchCV clona el estimador en cada fold de StratifiedGroupKFold sobre x_train y reentrena el mejor candidato sobre x_train completo sin acceder a validación ni test.",
+    "seleccion_modelo_ganador": "La selección del modelo ganador se realiza exclusivamente mediante f1_validacion (media de Macro-F1 en validación cruzada agrupada sobre train) entre modelos seleccionables, sin usar métricas de test.",
+    "explicacion_mae_ordinal": "El MAE ordinal asigna valores enteros ordenados a las clases (baja=0, media=1, alta=2) y calcula la media de |y - y_hat| sobre las observaciones evaluadas. Penaliza con 1.0 los errores entre clases adyacentes (baja<->media o media<->alta) y con 2.0 los errores extremos (baja<->alta), reflejando la severidad ordinal de cada equivocación (0.0 es óptimo)."
+  },
+  "rangos_trafico_train": {
+    "local": {
+      "n_obs": 120,
+      "n_tramos": 40,
+      "min": 325.0,
+      "p5": 518.15,
+      "p50": 1471.5,
+      "p95": 2827.05,
+      "max": 3076.0
+    },
+    "colectora": {
+      "n_obs": 84,
+      "n_tramos": 28,
+      "min": 2373.0,
+      "p5": 2911.8,
+      "p50": 5638.0,
+      "p95": 7412.4,
+      "max": 7797.0
+    },
+    "arterial": {
+      "n_obs": 66,
+      "n_tramos": 22,
+      "min": 5100.0,
+      "p5": 5312.75,
+      "p50": 7288.5,
+      "p95": 10042.0,
+      "max": 10500.0
+    }
+  },
+  "rango_trafico_colectora": {
+    "columna": "trafico_diario",
+    "tipo_via": "colectora",
+    "particion": "train",
+    "n_obs": 84,
+    "n_tramos": 28,
+    "min": 2373.0,
+    "p5": 2911.8,
+    "p50": 5638.0,
+    "p95": 7412.4,
+    "max": 7797.0,
+    "evaluacion_valores": {
+      "500": {
+        "clasificacion": "extrapolacion",
+        "en_rango_min_max": false,
+        "en_rango_p5_p95": false,
+        "detalle": "500 veh/día es inferior al mínimo observado en train (2373.0) y al p5 (2911.8): extrapolación por cola inferior."
+      },
+      "9800": {
+        "clasificacion": "extrapolacion",
+        "en_rango_min_max": false,
+        "en_rango_p5_p95": false,
+        "detalle": "9800 veh/día supera el máximo observado en train (7797.0) y al p95 (7412.4): extrapolación por cola superior."
+      }
+    }
+  },
   "resultados": {
     "regla_baseline": {
       "seleccionable": false,
       "f1_train": 0.6724,
+      "recall_alta_train": 0.7432,
       "mae_train": 0.3519,
       "f1_validacion": 0.6609,
       "f1_validacion_std": 0.0728,
+      "f1_validacion_por_fold": [
+        0.7342,
+        0.7125,
+        0.5466,
+        0.6504
+      ],
       "parametros": {},
       "f1_test": 0.6033,
+      "macro_f1": 0.6033,
+      "recall_alta": 0.7143,
       "mae_ordinal": 0.4111,
       "exactitud_test": 0.5889,
       "matriz": [
@@ -42,11 +275,20 @@
     "dummy_frecuente": {
       "seleccionable": false,
       "f1_train": 0.2027,
+      "recall_alta_train": 0.0,
       "mae_train": 0.563,
       "f1_validacion": 0.2028,
       "f1_validacion_std": 0.0007,
+      "f1_validacion_por_fold": [
+        0.202,
+        0.2035,
+        0.2035,
+        0.202
+      ],
       "parametros": {},
       "f1_test": 0.2381,
+      "macro_f1": 0.2381,
+      "recall_alta": 0.0,
       "mae_ordinal": 0.4444,
       "exactitud_test": 0.5556,
       "matriz": [
@@ -70,13 +312,22 @@
     "regresion_logistica": {
       "seleccionable": true,
       "f1_train": 0.9065,
+      "recall_alta_train": 0.9189,
       "mae_train": 0.0963,
       "f1_validacion": 0.8733,
       "f1_validacion_std": 0.0566,
+      "f1_validacion_por_fold": [
+        0.8863,
+        0.7773,
+        0.9141,
+        0.9154
+      ],
       "parametros": {
         "logisticregression__C": 5.0
       },
       "f1_test": 0.871,
+      "macro_f1": 0.871,
+      "recall_alta": 0.8095,
       "mae_ordinal": 0.1222,
       "exactitud_test": 0.8778,
       "matriz": [
@@ -100,13 +351,22 @@
     "random_forest": {
       "seleccionable": true,
       "f1_train": 1.0,
+      "recall_alta_train": 1.0,
       "mae_train": 0.0,
       "f1_validacion": 0.7927,
       "f1_validacion_std": 0.0594,
+      "f1_validacion_por_fold": [
+        0.8573,
+        0.7018,
+        0.78,
+        0.8315
+      ],
       "parametros": {
         "randomforestclassifier__max_depth": null
       },
       "f1_test": 0.8477,
+      "macro_f1": 0.8477,
+      "recall_alta": 0.7619,
       "mae_ordinal": 0.1444,
       "exactitud_test": 0.8556,
       "matriz": [
@@ -130,15 +390,24 @@
     "gradient_boosting": {
       "seleccionable": true,
       "f1_train": 0.9926,
+      "recall_alta_train": 0.973,
       "mae_train": 0.0074,
       "f1_validacion": 0.81,
       "f1_validacion_std": 0.0654,
+      "f1_validacion_por_fold": [
+        0.8167,
+        0.702,
+        0.85,
+        0.8715
+      ],
       "parametros": {
         "gradientboostingclassifier__learning_rate": 0.1,
         "gradientboostingclassifier__max_depth": 2,
         "gradientboostingclassifier__n_estimators": 120
       },
       "f1_test": 0.779,
+      "macro_f1": 0.779,
+      "recall_alta": 0.7143,
       "mae_ordinal": 0.2111,
       "exactitud_test": 0.7889,
       "matriz": [
@@ -165,50 +434,99 @@
       "subgrupo": "tipo_via=arterial",
       "n": 21,
       "f1_macro": 0.5889,
+      "macro_f1": 0.5889,
+      "macro_f1_clases_presentes": 0.8833,
+      "clases_soporte_cero": "baja",
       "mae_ordinal": 0.0952,
-      "exactitud": 0.9048
+      "exactitud": 0.9048,
+      "soporte_baja": 0,
+      "soporte_media": 15,
+      "soporte_alta": 6,
+      "n_tramos": 7
     },
     {
       "subgrupo": "tipo_via=colectora",
       "n": 45,
       "f1_macro": 0.8489,
+      "macro_f1": 0.8489,
+      "macro_f1_clases_presentes": 0.8489,
+      "clases_soporte_cero": "",
       "mae_ordinal": 0.1556,
-      "exactitud": 0.8444
+      "exactitud": 0.8444,
+      "soporte_baja": 11,
+      "soporte_media": 20,
+      "soporte_alta": 14,
+      "n_tramos": 15
     },
     {
       "subgrupo": "tipo_via=local",
       "n": 24,
       "f1_macro": 0.9315,
+      "macro_f1": 0.9315,
+      "macro_f1_clases_presentes": 0.9315,
+      "clases_soporte_cero": "",
       "mae_ordinal": 0.0833,
-      "exactitud": 0.9167
+      "exactitud": 0.9167,
+      "soporte_baja": 8,
+      "soporte_media": 15,
+      "soporte_alta": 1,
+      "n_tramos": 8
     },
     {
       "subgrupo": "severidad_inspeccionada=0",
       "n": 25,
       "f1_macro": 0.5862,
+      "macro_f1": 0.5862,
+      "macro_f1_clases_presentes": 0.8792,
+      "clases_soporte_cero": "alta",
       "mae_ordinal": 0.12,
-      "exactitud": 0.88
+      "exactitud": 0.88,
+      "soporte_baja": 12,
+      "soporte_media": 13,
+      "soporte_alta": 0,
+      "n_tramos": 18
     },
     {
       "subgrupo": "severidad_inspeccionada=1",
       "n": 19,
       "f1_macro": 0.7822,
+      "macro_f1": 0.7822,
+      "macro_f1_clases_presentes": 0.7822,
+      "clases_soporte_cero": "",
       "mae_ordinal": 0.1579,
-      "exactitud": 0.8421
+      "exactitud": 0.8421,
+      "soporte_baja": 5,
+      "soporte_media": 13,
+      "soporte_alta": 1,
+      "n_tramos": 13
     },
     {
       "subgrupo": "severidad_inspeccionada=2",
       "n": 21,
       "f1_macro": 0.6981,
+      "macro_f1": 0.6981,
+      "macro_f1_clases_presentes": 0.6981,
+      "clases_soporte_cero": "",
       "mae_ordinal": 0.2381,
-      "exactitud": 0.7619
+      "exactitud": 0.7619,
+      "soporte_baja": 2,
+      "soporte_media": 12,
+      "soporte_alta": 7,
+      "n_tramos": 16
     },
     {
       "subgrupo": "severidad_inspeccionada=3",
       "n": 25,
       "f1_macro": 0.6667,
+      "macro_f1": 0.6667,
+      "macro_f1_clases_presentes": 1.0,
+      "clases_soporte_cero": "baja",
       "mae_ordinal": 0.0,
-      "exactitud": 1.0
+      "exactitud": 1.0,
+      "soporte_baja": 0,
+      "soporte_media": 12,
+      "soporte_alta": 13,
+      "n_tramos": 20
     }
   ]
 }
